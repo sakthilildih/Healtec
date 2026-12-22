@@ -1,0 +1,10 @@
+---
+import Photo from './Photo.astro';
+const { product: p, eager = false, wide = false, sizes = wide ? '(max-width: 900px) 92vw, 42vw' : '(max-width: 900px) 44vw, (max-width: 1360px) 21vw, 15vw' } = Astro.props;
+const words = [p.name, p.kind, p.line, p.brand, p.sub.name, p.group.name, ...p.use].filter(Boolean).join(' ').toLowerCase();
+---
+<a class:list={['card', wide && 'wide']} href={p.href} data-slug={p.slug} data-find={words}>
+  <Photo photo={p.photos[0]} frame={wide ? 1.6 : 1} widths={wide ? [480, 800, 1200] : [240, 360, 480, 640]} sizes={sizes} eager={eager} crop={2.1} alt="" />
+  <b>{p.name}</b>
+  <span class="line">{p.line}</span>
+</a>

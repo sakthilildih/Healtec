@@ -1,0 +1,51 @@
+---
+// The frame around every page: head, top bar and footer.
+import '@fontsource-variable/anek-latin/standard.css';
+import '../styles/global.css';
+import '../styles/products.css';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import { groups } from '../data/catalogue.js';
+import { site, wa } from '../data/site.js';
+const { title, description, day = false, home = false, here = '', skip = '#main', skipText = 'Skip to content', body = '' } = Astro.props;
+const hello = wa('Hello HealTec, I would like to know more about your equipment.');
+---
+<!doctype html>
+<html lang="en-IN" class={day ? 'day' : home ? 'plain' : undefined}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  {home && <script is:inline>document.documentElement.classList.remove('plain');</script>}
+  <slot name="head" />
+</head>
+<body class={body || undefined}>
+  <a class="skip" href={skip}>{skipText}</a>
+  <slot name="back" />
+  <header class="top">
+    <a class="mark" href={home ? '#start' : '/'} aria-label={home ? 'HealTec Healthcare, back to the start' : 'HealTec Healthcare, home'}><Logo /></a>
+    <nav aria-label="Main">
+      <a href="/products/" aria-current={here === 'products' ? 'page' : undefined}>Products</a><a href={home ? '#how' : '/#how'}>How we work</a><a href={home ? '#contact' : '/#contact'}>Contact</a>
+    </nav>
+    <a class="btn small" href={hello} target="_blank" rel="noopener" aria-label="WhatsApp us"><Icon name="whatsapp" /><span>WhatsApp us</span></a>
+  </header>
+  <slot />
+  <footer>
+    <div class="cols">
+      <a class="mark" href="/" aria-label="HealTec Healthcare, home"><Logo id="ht-foot" /></a>
+      <nav aria-label="Product groups"><h2>Products</h2><ul>{groups.map((g) => <li><a href={`/products/#${g.id}`}>{g.name}</a></li>)}<li><a href="/products/">All products</a></li></ul></nav>
+      <div><h2>Contact</h2><ul>
+        <li><a href={`tel:${site.phone}`}>Call {site.phoneText}</a></li><li><a href={hello} target="_blank" rel="noopener">WhatsApp</a></li>{site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+        <li class="where">{site.address}</li>
+      </ul></div>
+    </div>
+    <div class="fine"><p>Equipment is for use under the guidance of qualified professionals. Product and brand names belong to their owners.</p><p>© 2026 {site.name}</p></div>
+  </footer>
+</body>
+</html>

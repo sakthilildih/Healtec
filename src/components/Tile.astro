@@ -1,0 +1,6 @@
+---
+// A product photo with its name, used in the landing story. The first one at each stop is big.
+import Photo from './Photo.astro';
+const { product: p, big = false } = Astro.props;
+---
+<a class:list={['tile', big && 'big']} href={p.href} data-slug={p.slug}><Photo photo={p.photos[0]} frame={big ? .9 : 1} widths={big ? [240, 480, 720, 960] : [160, 320, 480, 640]} sizes={big ? '(max-width: 800px) 150px, 26vw' : '(max-width: 800px) 118px, 12.5vw'} crop={2.1} alt="" /><span class="tag">{p.name}</span></a>

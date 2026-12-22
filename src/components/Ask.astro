@@ -1,0 +1,16 @@
+---
+// Closing strip on the product pages
+import Icon from './Icon.astro';
+import { site, ask, wa } from '../data/site.js';
+const { thing, title = 'Not sure which one fits?', text = 'Tell us about your room and your patients. We will suggest what suits them and reply with details and a price.' } = Astro.props;
+const href = thing ? ask(thing) : wa('Hello HealTec, I need help choosing equipment.');
+---
+<section class="ask" id="ask">
+  <h2>{title}</h2>
+  <p class="lead">{text}</p>
+  <div class="actions">
+    <a class="btn" href={href} target="_blank" rel="noopener"><Icon name="whatsapp" />Message on WhatsApp</a>
+    <a class="btn line" href={`tel:${site.phone}`}><Icon name="call" />Call {site.phoneText}</a>
+    {site.email && <a class="btn line" href={`mailto:${site.email}?subject=${encodeURIComponent(thing ?? 'Equipment enquiry')}`}>Email us</a>}
+  </div>
+</section>

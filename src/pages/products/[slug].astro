@@ -1,0 +1,72 @@
+---
+import Site from '../../layouts/Site.astro';
+import Photo from '../../components/Photo.astro';
+import Card from '../../components/Card.astro';
+import Figure from '../../components/Figure.astro';
+import Ask from '../../components/Ask.astro';
+import Icon from '../../components/Icon.astro';
+import { groups, products, find } from '../../data/catalogue.js';
+import { site, ask } from '../../data/site.js';
+export function getStaticPaths() { return products.map((p) => ({ params: { slug: p.slug } })); }
+const p = find(Astro.params.slug);
+// Similar equipment: the same sub-category first, then its neighbours, then the same body part
+const place = (x) => p.group.subs.indexOf(x.sub), far = (x) => Math.abs(place(x) - place(p)) + (x.at === p.at ? 0 : .5);
+const more = p.group.items.filter((x) => x !== p).sort((a, b) => far(a) - far(b)).slice(0, 4);
+// The big frame takes the shape of the first photo, between square and 3:2
+const shape = Math.min(1.5, Math.max(1, p.photos[0].ratio)), used = p.use.map((u, i) => i ? u[0].toLowerCase() + u.slice(1) : u).join(', ');
+const chat = ask(p.name), many = p.photos.length > 1;
+const spec = p.brand ? [...p.spec, ['Maker', p.brand]] : p.spec;
+---
+<Site title={`${p.name}, ${p.kind.toLowerCase()} | HealTec Healthcare`} description={`${p.name}: ${p.line} ${p.text}`.slice(0, 300)} day here="product" body="has-bar">
+  <main class="product" id="main">
+    <nav class="crumbs" aria-label="You are here"><ol>
+      <li><a href="/products/">Products</a></li><li><a href={`/products/#${p.group.id}`}>{p.group.name}</a></li><li><a href={`/products/#${p.sub.id}`}>{p.sub.name}</a></li>
+    </ol></nav>
+
+    <div class="look">
+      <div class:list={['gallery', many && 'strip']} style={`--shape:${shape.toFixed(3)}`}>
+        <ul class="frames" tabindex={many ? 0 : undefined} aria-label={`Photos of ${p.name}`}>
+          {p.photos.map((f, i) => <li id={`photo-${i + 1}`}><Photo photo={f} frame={shape} widths={[480, 720, 1080, 1400]} sizes="(max-width: 900px) 92vw, 47vw" eager={i === 0} /></li>)}
+        </ul>
+        {many && <ul class="thumbs">{p.photos.map((f, i) => <li><a href={`#photo-${i + 1}`} aria-label={`Photo ${i + 1} of ${p.photos.length}: ${f.alt}`} aria-current={i === 0 ? 'true' : undefined}><Photo photo={f} widths={[120, 240]} sizes="88px" crop={2.1} alt="" /></a></li>)}</ul>}
+      </div>
+      <div class="about">
+        <h1 class:list={[p.name.length > 24 ? 'longest' : p.name.length > 14 && 'long']}>{p.name}</h1>
+        <p class="kind">{p.kind}</p>
+        <p class="say">{p.line}</p>
+        <p class="text">{p.text}</p>
+        <div class="actions">
+          <a class="btn" href={chat} target="_blank" rel="noopener"><Icon name="whatsapp" />Ask on WhatsApp</a>
+          <a class="btn line" href={`tel:${site.phone}`}><Icon name="call" />Call {site.phoneText}</a>
+          {site.email && <a class="btn line" href={`mailto:${site.email}?subject=${encodeURIComponent(p.name)}`}>Email us</a>}
+        </div>
+        <div class="good">
+          <h2>Benefits</h2>
+          <ul>{p.good.map((g) => <li>{g}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="why">
+      <section class="facts">
+        <h2>Details</h2>
+        <dl>{spec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <h3>Where it is used</h3>
+        <p>{used}.</p>
+        {p.note && <><h3>Before you use it</h3><p>{p.note}</p></>}
+        <p class="small">Details come from the maker’s material and can change. We confirm the exact model and specification with you when you ask.</p>
+      </section>
+      <Figure at={p.at} act={p.act} doing={groups[p.act - 1]?.title} />
+    </div>
+
+    <section class="more">
+      <h2>Similar equipment</h2>
+      <ul class="cards">{more.map((x) => <li><Card product={x} sizes="(max-width: 900px) 44vw, 22vw" /></li>)}</ul>
+      <a class="all" href={`/products/#${p.group.id}`}>See all {p.group.items.length} in {p.group.name}</a>
+    </section>
+
+    <Ask thing={p.name} title={`Ask us about ${p.name}.`} text="Send a message or call. We will reply with details, availability and a price." />
+  </main>
+  <div class="bar"><a class="btn" href={chat} target="_blank" rel="noopener"><Icon name="whatsapp" />Ask on WhatsApp</a><a class="btn line" href={`tel:${site.phone}`}><Icon name="call" />Call</a></div>
+  <script>import '../../scripts/product.js';</script>
+</Site>

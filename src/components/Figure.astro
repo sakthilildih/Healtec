@@ -1,0 +1,18 @@
+---
+// The person of light beside the details. The light runs from the brain to the part a product works on.
+// With `act`, the moving person takes over as soon as it has loaded and shows how the product is used.
+import map from '../data/figure.json';
+import Pause from './Pause.astro';
+import { parts } from '../data/catalogue.js';
+const { at, act = 0, doing = '' } = Astro.props, { label, spot = at } = parts[at], p = map.parts[spot], box = `0 0 ${map.width} ${map.height}`;
+const side = p.x > 40 ? 'right' : 'left';
+---
+<figure class={`figure ${side}`} data-act={act || undefined} style={`--x:${p.x}%;--y:${(p.y / map.height * 100).toFixed(2)}%;--ratio:${map.width / map.height}`}>
+  <div class="body">
+    <img src="/story/person.webp" width="380" height="1377" alt="" loading="lazy" decoding="async" />
+    <svg viewBox={box} aria-hidden="true"><path d={p.d} pathLength="1" /></svg>
+    <i class="wire" aria-hidden="true"></i><i class="dot" aria-hidden="true"></i>
+    <figcaption><small>Works on</small> {label}</figcaption>
+  </div>
+  {act > 0 && <><canvas aria-hidden="true"></canvas><p class="doing">{doing}</p><Pause /></>}
+</figure>

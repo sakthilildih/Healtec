@@ -1,0 +1,8 @@
+---
+// One product photo in a frame. Room photos fill the frame when the shape allows it; products on white keep a margin.
+// `crop` says how much wider than the frame a room photo may be and still fill it. Small cards allow more.
+import { Image } from 'astro:assets';
+const { photo, frame = 1, widths, sizes, eager = false, crop = 1.55, alt = photo.alt } = Astro.props;
+const near = photo.ratio / frame, fill = photo.room && near > .68 && near < crop;
+---
+<span class:list={['photo', fill ? 'fill' : 'fit', photo.room && 'room']}><Image src={photo.src} alt={alt} widths={widths} sizes={sizes} quality={80} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" /></span>

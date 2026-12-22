@@ -1,0 +1,20 @@
+---
+// Shown when an address does not exist.
+import Site from '../layouts/Site.astro';
+import { groups, products } from '../data/catalogue.js';
+---
+<Site title="Page not found | HealTec Healthcare" description="This address does not exist on the HealTec Healthcare website." day>
+  <meta slot="head" name="robots" content="noindex" />
+  <main class="lost" id="main">
+    <div>
+      <h1>There is no page here.</h1>
+      <p class="lead">The address may be old or have a typing mistake. Search for a product, or choose a group.</p>
+      <form class="find" action="/products/" role="search">
+        <label for="q">Search products</label>
+        <input id="q" name="q" type="search" placeholder={`Search ${products.length} products`} autocomplete="off" enterkeyhint="search" />
+      </form>
+      <ul>{groups.map((g) => <li><a href={`/products/#${g.id}`}>{g.name}</a></li>)}</ul>
+    </div>
+    <img src="/story/person.webp" width="380" height="1377" alt="" />
+  </main>
+</Site>
